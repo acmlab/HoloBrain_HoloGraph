@@ -18,7 +18,7 @@ from source.utils import LinearWarmupScheduler, compute_weighted_metrics, create
 from source.data.create_dataset import create_dataset
 from source.holograph_holobrain import HoloBrain 
 from ema_pytorch import EMA  
-
+# test_loader denotes the internal validation set (within 4 folds) 
 def train_one_epoch(model, ema, optimizer, scheduler, train_loader, epoch, device, accelerator, logger):
     model.train()
     total_loss = 0.0
