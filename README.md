@@ -183,9 +183,4 @@ python train_brain.py -h
 * **EMA**: model weights updated with decay factor (`--ema_decay`).
 * **Metrics**: Accuracy, Precision, Recall, F1 (weighted).
 
-At the end of training:
-
-* **Best metrics per fold** are logged.
-* **Average results across folds** are reported.
-
 ---
