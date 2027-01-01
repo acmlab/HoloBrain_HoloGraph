@@ -232,9 +232,9 @@ def main():
             if test_acc > best_test_acc:
                 best_test_acc, best_pre, best_f1 = test_acc, pre, f1
 
-        if accelerator.is_main_process:
-            torch.save(accelerator.unwrap_model(model).state_dict(), os.path.join(".", "model.pth"))
-            torch.save(ema.state_dict(), os.path.join(".", "ema_model.pth"))
+                if accelerator.is_main_process:
+                    torch.save(accelerator.unwrap_model(model).state_dict(), os.path.join(".", "model.pth"))
+                    torch.save(ema.state_dict(), os.path.join(".", "ema_model.pth"))
 
         logger.info(f"Fold {fold_idx}: Best Test Acc: {best_test_acc:.4f}, Precision: {best_pre:.4f}, F1: {best_f1:.4f}")
         all_fold_acc.append(best_test_acc)
