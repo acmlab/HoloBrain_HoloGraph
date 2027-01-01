@@ -505,9 +505,10 @@ class HoloBrain(nn.Module):
             # Pass Q instead of T, y instead of c
             _xs, _es, save_x = kblock(x, y, graph_sc, Q=self.Q[i], gamma=self.gamma)
             x = _xs[-1]
-            x = ro(x, graph_sc)
+            y = ro(x, graph_sc)  # the readout of the oscillators is what gets classified
             xs.append(_xs)
             es.append(_es)
+        x = y  # [B, C, N]
         
         post_ode_features = x.detach()
         return y, x, xs, es, x_L, saved_y, pre_ode_features, post_ode_features
