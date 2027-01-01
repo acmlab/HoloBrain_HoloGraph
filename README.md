@@ -65,6 +65,49 @@ dataset = create_dataset(args.data)
   (features, adjacency_matrix, target)
   ```
 
+* Arrange the brain data in five folds. For each fold, `train/` holds four folds and `test/` holds the remaining one:
+
+  ```plaintext
+  Dataset/
+  ├── HCP-A/
+  │   ├── fold1/
+  │   │   ├── train/
+  │   │   └── test/
+  │   ├── fold2/
+  │   │   ├── train/
+  │   │   └── test/
+  │   ├── fold3/
+  │   │   ├── train/
+  │   │   └── test/
+  │   ├── fold4/
+  │   │   ├── train/
+  │   │   └── test/
+  │   └── fold5/
+  │       ├── train/
+  │       └── test/
+  ├── HCP-YA/
+  │   └── ...            # same structure
+  ├── ...
+  └── PPMI/
+      └── ...            # same structure
+  ```
+
+* Each `train/` and `test/` folder contains the data folder that `create_dataset` reads, for example:
+
+  ```plaintext
+  Dataset/HCP-A/fold1/train/
+  └── HCP-A-SC_FC/
+      ├── AAL_116/
+      │   └── BOLD/      # time series
+      └── ALL_SC/        # structural connectivity
+
+  Dataset/HCP-YA/fold1/train/
+  └── HCP-YA-SC_FC/
+      ├── AAL_116/
+      │   └── BOLD/      # time series
+      └── HCP-YA-SC/     # structural connectivity
+  ```
+
 ---
 
 ## 🚀 Running
@@ -106,14 +149,16 @@ python train_node.py \
 ### Single-GPU / CPU
 
 ```bash
-python train_brain.py --L 2 --N 4 --batchsize 256 --Q 8 --h 256 --epochs 200 --data HCP-YA --gpu 0
+# train on four folds (Dataset/ is in the same folder as train_brain.py)
+cd Dataset/HCP-YA/fold1/train
+python ../../../../train_brain.py --L 2 --N 4 --batchsize 64 --Q 8 --h 256 --epochs 200 --data HCP-YA --num_class 7 --gpu 0
+
+# test the saved model on the held-out fold
+cd ../test
+python ../../../../test_brain.py --L 2 --N 4 --batchsize 64 --Q 8 --h 256 --data HCP-YA --num_class 7 --model ../train/model.pth
 ```
 
-### Multi-GPU with Accelerate
-
-```bash
-accelerate launch --multi_gpu --num_processes 2 --gpu_ids 0,1 --main_process_port 29500 train_brain.py --L 2 --N 4 --batchsize 256 --Q 8 --ch 256 --epochs 200 --data HCP-YA  
-```
+Repeat for `fold2` to `fold5`.
 
 ### Key Arguments
 
@@ -121,13 +166,7 @@ accelerate launch --multi_gpu --num_processes 2 --gpu_ids 0,1 --main_process_por
   `--epochs`, `--lr`, `--ema_decay`, `--warmup_iters`, `--batchsize`, `--num_workers`
 * **Data/Model**:
   `--data`, `--num_nodes`, `--feature_dim`, `--num_class`,
-  `--L` (# solvers), `--T` (# time steps), `--N` (oscillator dim), `--h` (hidden dim)
-* **Options**:
-  `--use_pe` (positional encoding),
-  `--node_cls` (node classification mode),
-  `--parcellation` (parcellation mode),
-  `--y_type` (`linear|conv`),
-  `--mapping_type` (`conv|gconv`)
+  `--L` (# solvers), `--Q` (# time steps), `--N` (oscillator dim), `--h` (hidden dim)
 
 For full list:
 
